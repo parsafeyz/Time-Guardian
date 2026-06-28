@@ -1,0 +1,62 @@
+{
+  "extensionName": {
+    "message": "Time Guardian",
+    "description": "The name of the extension"
+  },
+  "extensionDescription": {
+    "message": "Advanced time management extension with strict website blocking, daily quotas, Pomodoro timer, and anti-bypass security.",
+    "description": "Description of the extension"
+  },
+  "blockedSiteTitle": {
+    "message": "Site Blocked - Time Guardian",
+    "description": "Title shown on blocked pages"
+  },
+  "blockedSiteMessage": {
+    "message": "This site has been blocked by Time Guardian to help you stay focused and productive.",
+    "description": "Message shown on blocked pages"
+  },
+  "unblockRequest": {
+    "message": "Request Unblock",
+    "description": "Button text for requesting unblock"
+  },
+  "forceMajeure": {
+    "message": "Force Majeure (Emergency)",
+    "description": "Button text for force majeure"
+  },
+  "passwordRequired": {
+    "message": "Enter your password to complete the unblock:",
+    "description": "Password prompt text"
+  },
+  "invalidPassword": {
+    "message": "Invalid password.",
+    "description": "Error message for invalid password"
+  },
+  "unblockSuccess": {
+    "message": "Site unblocked for 15 minutes!",
+    "description": "Success message after unblock"
+  },
+  "quotaReached": {
+    "message": "Daily Quota Reached",
+    "description": "Notification title for quota exceeded"
+  },
+  "quotaReachedMessage": {
+    "message": "You've reached your daily limit for this site.",
+    "description": "Notification message for quota exceeded"
+  },
+  "forceMajeureExpired": {
+    "message": "Force Majeure Expired",
+    "description": "Notification title for force majeure expiry"
+  },
+  "forceMajeureExpiredMessage": {
+    "message": "Your 5-minute emergency access has ended.",
+    "description": "Notification message for force majeure expiry"
+  },
+  "welcomeTitle": {
+    "message": "Time Guardian Installed",
+    "description": "Welcome notification title"
+  },
+  "welcomeMessage": {
+    "message": "Welcome! Set up your password in the extension options to get started.",
+    "description": "Welcome notification message"
+  }
+}

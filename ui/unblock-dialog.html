@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unblock Site - Time Guardian</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: #1a1a2e;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    h2 {
+      color: #e94560;
+      margin-bottom: 20px;
+    }
+
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .delay-timer {
+      font-size: 64px;
+      font-weight: bold;
+      color: #e94560;
+      margin: 30px 0;
+    }
+
+    .delay-message {
+      color: #888;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .deterrent-box {
+      background: #0a0a15;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-style: italic;
+      color: #e94560;
+      line-height: 1.6;
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 120px;
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #333;
+      background: #0a0a15;
+      color: white;
+      font-size: 14px;
+      resize: vertical;
+      margin-bottom: 15px;
+      font-family: inherit;
+      line-height: 1.6;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #e94560;
+    }
+
+    .password-field {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #333;
+      background: #0a0a15;
+      color: white;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    .password-field:focus {
+      outline: none;
+      border-color: #e94560;
+    }
+
+    .error {
+      color: #e94560;
+      font-size: 14px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .success {
+      color: #27ae60;
+      font-size: 18px;
+      margin: 20px 0;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 5px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e94560 0%, #c81d4e 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .char-count {
+      font-size: 12px;
+      color: #888;
+      text-align: right;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Unblock Site</h2>
+
+    <div class="step active" id="delayStep">
+      <p>Please wait for the security delay to complete.</p>
+      <div class="delay-timer" id="delayTimer">60</div>
+      <p class="delay-message">
+        This delay is intentional to prevent impulsive decisions.<br>
+        Take this time to reconsider if you really need access.
+      </p>
+    </div>
+
+    <div class="step" id="deterrentStep">
+      <p>Please type the following sentence exactly as shown:</p>
+      <div class="deterrent-box" id="deterrentSentence"></div>
+      <textarea
+        class="input-field"
+        id="deterrentInput"
+        placeholder="Type the sentence here exactly as shown above..."
+        autocomplete="off"
+        spellcheck="false"
+      ></textarea>
+      <div class="char-count">
+        <span id="charCount">0</span> / <span id="charRequired">50</span> characters
+      </div>
+      <div class="error" id="deterrentError">
+        Sentence does not match. Please try again.
+      </div>
+    </div>
+
+    <div class="step" id="passwordStep">
+      <p>Enter your password to complete the unblock:</p>
+      <input
+        type="password"
+        class="password-field"
+        id="passwordInput"
+        placeholder="Enter password"
+        autocomplete="off"
+      >
+      <div class="error" id="passwordError">Invalid password.</div>
+    </div>
+
+    <div class="step" id="successStep">
+      <div class="success">
+        ✅ Site unblocked for 15 minutes!
+      </div>
+      <p style="color: #888; margin-top: 10px;">
+        The page will reload shortly...
+      </p>
+    </div>
+
+    <div class="buttons">
+      <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="submitBtn" style="display: none;">Submit</button>
+    </div>
+  </div>
+
+  <script src="unblock-dialog.js"></script>
+</body>
+</html>

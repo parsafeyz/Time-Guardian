@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time Guardian - Focus Dashboard</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-ring">
+          <svg viewBox="0 0 48 48"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06d6a0"/></linearGradient></defs><circle cx="24" cy="24" r="20" fill="none" stroke="url(#logoGrad)" stroke-width="3"/></svg>
+          <span class="logo-inner">TG</span>
+        </div>
+      </div>
+      <div class="nav-items">
+        <button class="nav-btn active" data-tab="home"><span class="nav-icon">🏠</span><span class="nav-label">HOME</span></button>
+        <button class="nav-btn" data-tab="blocklist"><span class="nav-icon">🚫</span><span class="nav-label">BLOCKLIST</span></button>
+        <button class="nav-btn" data-tab="categories"><span class="nav-icon">🗂️</span><span class="nav-label">CATEGORIES</span></button>
+        <button class="nav-btn" data-tab="statistics"><span class="nav-icon">📊</span><span class="nav-label">STATISTICS</span></button>
+        <button class="nav-btn" data-tab="emergency"><span class="nav-icon">🛡️</span><span class="nav-label">FORCE MAJEURE</span></button>
+        <button class="nav-btn" data-tab="modes"><span class="nav-icon">🎯</span><span class="nav-label">MODES</span></button>
+      </div>
+      <div class="nav-bottom">
+        <button class="nav-btn" data-tab="settings"><span class="nav-icon">⚙️</span><span class="nav-label">SETTINGS</span></button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Header -->
+      <header class="header">
+        <h1 class="header-title">Focus Dashboard</h1>
+        <div class="header-actions">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search sites..." class="search-input">
+          </div>
+          <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+            <span class="theme-icon-dark">🌙</span>
+            <span class="theme-icon-light">☀️</span>
+          </button>
+          <button class="add-btn" id="addSiteBtn" title="Add blocked site">+</button>
+        </div>
+      </header>
+
+      <!-- Tab: HOME -->
+      <section class="tab active" id="tab-home">
+        <div class="stats-row">
+          <div class="stat-card glass anim" style="--d:.1s">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-val" id="statScreenTime">0m</div>
+            <div class="stat-lbl">Screen Time</div>
+          </div>
+          <div class="stat-card glass anim" style="--d:.2s">
+            <div class="stat-icon">🚫</div>
+            <div class="stat-val" id="statBlocked">0</div>
+            <div class="stat-lbl">Sites Blocked</div>
+          </div>
+          <div class="stat-card glass anim" style="--d:.3s">
+            <div class="stat-icon">💪</div>
+            <div class="stat-val" id="statResisted">0</div>
+            <div class="stat-lbl">Resisted Today</div>
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <!-- Focus Pulse -->
+          <div class="card glass anim" style="--d:.4s">
+            <div class="card-hdr">
+              <h3>Today's Focus Pulse</h3>
+              <select id="chartRange" class="select glass-input"><option>Focus Time vs Total Time</option></select>
+            </div>
+            <div class="chart-area"><canvas id="focusPulseChart" height="220"></canvas></div>
+            <div id="focusBreakdown" class="breakdown"></div>
+          </div>
+
+          <!-- Categorical Flow -->
+          <div class="card glass anim" style="--d:.5s">
+            <div class="card-hdr"><h3>Categorical Flow</h3></div>
+            <div id="catFlow" class="cat-flow"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: BLOCKLIST -->
+      <section class="tab" id="tab-blocklist">
+        <div class="card glass anim" style="--d:.1s">
+          <div class="card-hdr"><h3>Blocked Sites</h3><span class="badge" id="blocklistCount">0</span></div>
+          <div class="input-row">
+            <input type="text" id="newBlockedSite" placeholder="e.g., facebook.com" class="input glass-input">
+            <button class="btn glow" id="confirmAddSite">Add Site</button>
+          </div>
+          <div id="blocklistList" class="site-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: CATEGORIES -->
+      <section class="tab" id="tab-categories">
+        <div class="card glass anim" style="--d:.1s">
+          <div class="card-hdr"><h3>Website Categories</h3><button class="btn glow sm" id="addCategoryBtn">+ Add Category</button></div>
+          <div id="categoryGrid" class="cat-grid"></div>
+        </div>
+        <div class="card glass anim" style="--d:.2s" id="addCategoryCard" style="display:none">
+          <div class="card-hdr"><h3 id="addCatTitle">Add New Category</h3></div>
+          <div class="input-row">
+            <input type="text" id="newCatName" placeholder="Category name" class="input glass-input">
+            <input type="text" id="newCatSite" placeholder="e.g., example.com" class="input glass-input">
+            <button class="btn glow" id="confirmAddCat">Add</button>
+          </div>
+          <div id="newCatSites" class="site-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: STATISTICS -->
+      <section class="tab" id="tab-statistics">
+        <div class="stats-row stats-3col">
+          <!-- Avg Focus Stretch -->
+          <div class="card glass anim stat-tall" style="--d:.1s">
+            <div class="card-hdr"><h3>Avg. Focus Stretch</h3></div>
+            <div class="donut-row">
+              <div class="donut-wrap">
+                <svg viewBox="0 0 120 120" class="donut-svg">
+                  <circle class="donut-bg" cx="60" cy="60" r="50"/>
+                  <circle class="donut-seg donut-purple" id="donutPurple" cx="60" cy="60" r="50"/>
+                  <circle class="donut-seg donut-cyan" id="donutCyan" cx="60" cy="60" r="50"/>
+                </svg>
+                <div class="donut-center"><span id="donutVal1">0%</span></div>
+              </div>
+              <div class="donut-wrap">
+                <svg viewBox="0 0 120 120" class="donut-svg">
+                  <circle class="donut-bg" cx="60" cy="60" r="50"/>
+                  <circle class="donut-seg donut-yellow" id="donutYellow" cx="60" cy="60" r="50"/>
+                </svg>
+                <div class="donut-center"><span id="donutVal2">0%</span></div>
+              </div>
+            </div>
+            <div class="donut-labels">
+              <span><i class="dot dot-purple"></i> Focus</span>
+              <span><i class="dot dot-cyan"></i> Break</span>
+              <span><i class="dot dot-yellow"></i> Efficiency</span>
+            </div>
+          </div>
+
+          <!-- Total Site Quota -->
+          <div class="card glass anim stat-tall" style="--d:.2s">
+            <div class="card-hdr"><h3>Total Site Quota</h3></div>
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 200 140" class="gauge-svg">
+                <defs><linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06d6a0"/></linearGradient></defs>
+                <path class="gauge-bg" d="M 20 120 A 80 80 0 0 1 180 120" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12" stroke-linecap="round"/>
+                <path class="gauge-fill" id="gaugeFill" d="M 20 120 A 80 80 0 0 1 180 120" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round"/>
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-time" id="gaugeTime">0m</div>
+                <div class="gauge-pct" id="gaugePct">0% quota</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Focus Wins Streak -->
+          <div class="card glass anim stat-tall" style="--d:.3s">
+            <div class="card-hdr"><h3>Focus Wins Streak</h3></div>
+            <div class="streak-chart"><canvas id="streakChart" height="180"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: FORCE MAJEURE -->
+      <section class="tab" id="tab-emergency">
+        <div class="card glass fm-card anim" style="--d:.1s">
+          <div class="fm-glow"></div>
+          <div class="fm-content">
+            <div class="fm-icon">🛡️</div>
+            <h2 class="fm-title">Force Majeure</h2>
+            <p class="fm-desc">Emergency Access Protocol</p>
+            <div class="fm-usage">Used today: <span class="accent" id="fmUsage">0/2</span></div>
+            <div class="fm-timer-wrap" id="fmTimerWrap" style="display:none">
+              <svg viewBox="0 0 160 160" class="fm-svg">
+                <defs><linearGradient id="fmGrad"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs>
+                <circle class="fm-ring-bg" cx="80" cy="80" r="70"/>
+                <circle class="fm-ring" id="fmRing" cx="80" cy="80" r="70"/>
+              </svg>
+              <div class="fm-time" id="fmTime">05:00</div>
+            </div>
+            <button class="btn fm-btn glow-fm" id="fmActivate">⚡ EMERGENCY: 5 MINUTE FORCE MAJEURE</button>
+            <p class="fm-warning">All quotas are temporarily suspended. Total limit of 5 minutes across all usage. All unblock deterrents are active. Use with maximum purpose.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: MODES -->
+      <section class="tab" id="tab-modes">
+        <div class="card glass anim" style="--d:.1s">
+          <div class="card-hdr">
+            <h3>🎯 Active Modes</h3>
+            <button class="btn glow sm" id="addModeBtn">+ New Mode</button>
+          </div>
+          <p class="card-desc">Modes block everything except their whitelist. Activate a mode to enforce it.</p>
+          <div id="modesList" class="modes-grid"></div>
+        </div>
+        <div class="card glass anim" style="--d:.2s" id="modeEditor" style="display:none">
+          <div class="card-hdr">
+            <h3 id="modeEditorTitle">Edit Mode</h3>
+            <button class="btn glass-btn sm" id="closeModeEditor">Close</button>
+          </div>
+          <div class="mode-editor-body">
+            <div class="input-row">
+              <input type="text" id="modeWhitelistInput" placeholder="e.g., calculator.com" class="input glass-input">
+              <button class="btn glow" id="addModeWhitelistBtn">Add to Whitelist</button>
+            </div>
+            <div id="modeWhitelistList" class="site-list"></div>
+            <div class="mode-actions">
+              <button class="btn danger sm" id="deleteModeBtn">Delete Mode</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: SETTINGS -->
+      <section class="tab" id="tab-settings">
+        <div class="settings-grid">
+          <div class="card glass anim" style="--d:.1s">
+            <div class="card-hdr"><h3>📋 Whitelist Mode</h3></div>
+            <p class="card-desc">Block everything except essential sites</p>
+            <div class="setting-row"><span>Enable Whitelist</span><div class="toggle" id="whitelistToggle"><div class="toggle-knob"></div></div></div>
+            <div id="whitelistSection" style="display:none;margin-top:12px">
+              <div class="input-row">
+                <input type="text" id="newWhitelistSite" placeholder="e.g., github.com" class="input glass-input">
+                <button class="btn glow" id="addWhitelistBtn">Add</button>
+              </div>
+              <div id="whitelistList" class="site-list"></div>
+            </div>
+          </div>
+          <div class="card glass anim" style="--d:.2s">
+            <div class="card-hdr"><h3>🔐 Security</h3></div>
+            <div class="warn-box"><span>⚠️</span><span>Password is un-resettable. Reinstall to clear.</span></div>
+            <div class="setting-row"><span>Password</span><span class="pill" id="pwStatus">Not Set</span></div>
+          </div>
+          <div class="card glass anim" style="--d:.3s">
+            <div class="card-hdr"><h3>⏰ Daily Quotas</h3></div>
+            <div class="input-row">
+              <input type="text" id="quotaSite" placeholder="Site" class="input glass-input">
+              <input type="number" id="quotaMinutes" placeholder="Min" class="input glass-input input-sm">
+              <button class="btn glow" id="addQuotaBtn">Add</button>
+            </div>
+            <div id="quotasList" class="site-list"></div>
+          </div>
+          <div class="card glass anim" style="--d:.5s">
+            <div class="card-hdr"><h3>⚡ Force Majeure</h3></div>
+            <div class="setting-row"><span>Max daily uses</span><input type="number" id="fmMax" value="2" min="1" max="10" class="input glass-input input-xs"></div>
+            <div class="setting-row"><span>Duration (min)</span><input type="number" id="fmDur" value="5" min="1" max="30" class="input glass-input input-xs"></div>
+            <button class="btn glow full" id="saveFmBtn">Save</button>
+          </div>
+          <div class="card glass anim danger-card" style="--d:.6s">
+            <div class="card-hdr"><h3>🔴 Danger Zone</h3></div>
+            <p class="card-desc">Reset all data. Cannot be undone.</p>
+            <button class="btn danger full" id="resetAllBtn">Reset Everything</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="verifyModal">
+    <div class="modal glass">
+      <h3>🔐 Password Required</h3>
+      <p class="modal-desc">Enter password to modify settings</p>
+      <input type="password" id="verifyPwInput" placeholder="Password" class="input glass-input">
+      <div class="error" id="verifyErr"></div>
+      <div class="modal-actions">
+        <button class="btn glass-btn" id="verifyCancel">Cancel</button>
+        <button class="btn glow" id="verifyConfirm">Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal glass">
+      <h3>⚠️ Confirm Reset</h3>
+      <p>This will delete all data. Are you sure?</p>
+      <div class="modal-actions">
+        <button class="btn glass-btn" id="resetCancel">Cancel</button>
+        <button class="btn danger" id="resetConfirm">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../lib/constants.js"></script>
+  <script src="../lib/crypto.js"></script>
+  <script src="../lib/storage.js"></script>
+  <script src="../lib/categories.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

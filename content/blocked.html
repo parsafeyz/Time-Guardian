@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site Blocked - Time Guardian</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      padding: 35px 30px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .icon { font-size: 72px; margin-bottom: 16px; }
+
+    h1 { font-size: 28px; margin-bottom: 8px; color: #e94560; }
+
+    .domain {
+      font-size: 15px;
+      color: #a0a0a0;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .reason {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 18px;
+    }
+
+    .message {
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+      color: #bbb;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e94560 0%, #c81d4e 100%);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(233,69,96,0.4); }
+
+    .btn-force {
+      background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+      color: #fff;
+    }
+    .btn-force:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(243,156,18,0.4); }
+
+    .btn-back {
+      background: rgba(255,255,255,0.08);
+      color: #aaa;
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 13px;
+      padding: 10px;
+    }
+    .btn-back:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    .fm-info {
+      font-size: 12px;
+      color: #777;
+      margin-bottom: 4px;
+    }
+
+    /* Force Majeure countdown banner */
+    .fm-banner {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: rgba(243,156,18,0.95);
+      color: #fff;
+      text-align: center;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      z-index: 9999;
+      display: none;
+    }
+    .fm-banner .fm-timer { font-size: 20px; font-weight: 700; margin-left: 10px; }
+
+    /* ─── Modal ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: #1a1a2e;
+      padding: 30px;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 92%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .modal h2 { font-size: 20px; color: #e94560; margin-bottom: 14px; }
+    .modal p  { font-size: 14px; color: #bbb; line-height: 1.6; margin-bottom: 14px; }
+
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .delay-timer {
+      font-size: 56px;
+      font-weight: 700;
+      color: #e94560;
+      margin: 20px 0;
+    }
+
+    .delay-sub { font-size: 12px; color: #777; }
+
+    .deterrent-box {
+      background: #0d0d1a;
+      padding: 16px;
+      border-radius: 10px;
+      margin: 14px 0;
+      font-style: italic;
+      color: #e94560;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    textarea.deterrent-input, input.pw-input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: 2px solid #333;
+      background: #0d0d1a;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      line-height: 1.6;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    textarea.deterrent-input { min-height: 110px; }
+    textarea.deterrent-input:focus, input.pw-input:focus { outline: none; border-color: #e94560; }
+
+    .char-info { font-size: 11px; color: #666; text-align: right; margin-bottom: 10px; }
+
+    .err { color: #e94560; font-size: 13px; margin-bottom: 10px; display: none; }
+
+    .modal-buttons { display: flex; gap: 10px; margin-top: 16px; }
+    .modal-buttons .btn { flex: 1; }
+    .btn-secondary { background: rgba(255,255,255,0.08); color: #ccc; border: 1px solid rgba(255,255,255,0.12); }
+
+    .success-msg { font-size: 17px; color: #27ae60; margin: 20px 0 10px; }
+  </style>
+</head>
+<body>
+
+<div class="fm-banner" id="fmBanner">
+  ⚠️ Force Majeure Active — <span class="fm-timer" id="fmTimer">05:00</span> remaining
+</div>
+
+<div class="container">
+  <div class="icon">🛡️</div>
+  <h1>Site Blocked</h1>
+  <div class="domain" id="blockedDomain"></div>
+  <div class="reason" id="blockedReason"></div>
+  <div class="message">This site has been blocked by <strong>Time Guardian</strong> to help you stay focused and productive.</div>
+
+  <div class="buttons">
+    <button class="btn btn-primary" id="unblockBtn">🔓 Request Unblock</button>
+    <button class="btn btn-force" id="forceMajeureBtn">⚡ Force Majeure (Emergency 5 min)</button>
+    <button class="btn btn-back" id="goBackBtn">← Go Back</button>
+  </div>
+
+  <div class="fm-info">Force Majeure usage today: <strong id="fmUsageText">0 / 2</strong></div>
+</div>
+
+<!-- ─── Unblock Modal ─── -->
+<div class="modal-overlay" id="unblockModal">
+  <div class="modal">
+    <h2>Unlock Site</h2>
+
+    <!-- Step 1: Delay -->
+    <div class="step active" id="stepDelay">
+      <p>Please wait while the security delay counts down.</p>
+      <div class="delay-timer" id="delayTimerDisplay">60</div>
+      <p class="delay-sub">This delay prevents impulsive decisions. Take this time to reconsider.</p>
+    </div>
+
+    <!-- Step 2: Deterrent sentence -->
+    <div class="step" id="stepDeterrent">
+      <p>Type the following sentence <strong>exactly</strong> as shown:</p>
+      <div class="deterrent-box" id="deterrentSentence"></div>
+      <textarea class="deterrent-input" id="deterrentInput" placeholder="Type the sentence here…" autocomplete="off" spellcheck="false"></textarea>
+      <div class="char-info"><span id="charCount">0</span> / <span id="charTotal">50</span></div>
+      <div class="err" id="deterrentError"></div>
+    </div>
+
+    <!-- Step 3: Password -->
+    <div class="step" id="stepPassword">
+      <p>Enter your password to confirm the unblock:</p>
+      <input type="password" class="pw-input" id="pwInput" placeholder="Password" autocomplete="off">
+      <div class="err" id="pwError"></div>
+    </div>
+
+    <!-- Step 4: Success -->
+    <div class="step" id="stepSuccess">
+      <div class="success-msg">✅ Site unblocked for 15 minutes!</div>
+      <p style="color:#888;font-size:13px;">Redirecting shortly…</p>
+    </div>
+
+    <div class="modal-buttons">
+      <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalSubmit" style="display:none">Continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const originalUrl = params.get('url') || params.get('id') || '';
+  let originalDomain = '';
+  try {
+    if (originalUrl.includes('://')) originalDomain = new URL(originalUrl).hostname;
+    else originalDomain = originalUrl;
+  } catch(e){ originalDomain = originalUrl; }
+  originalDomain = originalDomain.replace(/^www\./,'');
+
+  document.getElementById('blockedDomain').textContent = originalDomain || 'Unknown site';
+
+  /* ── helpers ── */
+  function msg(data){ return new Promise(r => chrome.runtime.sendMessage(data, r)); }
+
+  /* ── init ── */
+  loadStatus();
+
+  document.getElementById('unblockBtn').addEventListener('click', startUnblock);
+  document.getElementById('forceMajeureBtn').addEventListener('click', activateFM);
+  document.getElementById('goBackBtn').addEventListener('click', ()=> history.back());
+  document.getElementById('modalCancel').addEventListener('click', closeUnblockModal);
+  document.getElementById('modalSubmit').addEventListener('click', onModalSubmit);
+
+  document.getElementById('deterrentInput').addEventListener('input', ()=>{
+    document.getElementById('charCount').textContent = document.getElementById('deterrentInput').value.length;
+  });
+
+  /* ── status ── */
+  async function loadStatus(){
+    const res = await msg({type:'GET_STATUS'});
+    if(!res||!res.success) return;
+    const d = res.data;
+    const fm = d.forceMajeure;
+    document.getElementById('fmUsageText').textContent = fm.usageCount + ' / ' + fm.maxDaily;
+    if(fm.usageCount >= fm.maxDaily) document.getElementById('forceMajeureBtn').disabled = true;
+
+    const reasonParts = [];
+    if(d.blockedCategories && d.blockedCategories.length) reasonParts.push('Categories: ' + d.blockedCategories.join(', '));
+    if(d.blockedUrls && d.blockedUrls.length) reasonParts.push('Custom list (' + d.blockedUrls.length + ' sites)');
+    document.getElementById('blockedReason').textContent = reasonParts.join(' · ') || 'Blocked by rules';
+
+    if(fm.active && fm.expiresAt > Date.now()){
+      showFMBanner(fm.expiresAt);
+    }
+  }
+
+  /* ── force majeure ── */
+  async function activateFM(){
+    const res = await msg({type:'FORCE_MAJEURE'});
+    if(res && res.success){
+      showFMBanner(res.expiresAt);
+      document.getElementById('fmUsageText').textContent = res.usageCount + ' / 2';
+      if(res.usageCount >= 2) document.getElementById('forceMajeureBtn').disabled = true;
+    } else {
+      alert(res.error || 'Could not activate Force Majeure');
+    }
+  }
+
+  function showFMBanner(expiresAt){
+    const banner = document.getElementById('fmBanner');
+    banner.style.display = 'block';
+    const iv = setInterval(()=>{
+      const rem = Math.max(0, expiresAt - Date.now());
+      const m = Math.floor(rem/60000), s = Math.floor((rem%60000)/1000);
+      document.getElementById('fmTimer').textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+      if(rem<=0){ clearInterval(iv); banner.style.display='none'; }
+    },1000);
+  }
+
+  /* ── unblock flow ── */
+  let deterrentSentence = '';
+
+  async function startUnblock(){
+    document.getElementById('unblockModal').classList.add('active');
+    goToStep('stepDelay');
+    const res = await msg({type:'UNBLOCK_REQUEST', site: originalDomain});
+    if(res && res.success){
+      deterrentSentence = res.deterrentSentence;
+      document.getElementById('deterrentSentence').textContent = deterrentSentence;
+      document.getElementById('charTotal').textContent = deterrentSentence.length;
+      countDownDelay(res.delayMs);
+    } else {
+      alert(res.error || 'Could not start unblock');
+      closeUnblockModal();
+    }
+  }
+
+  function countDownDelay(ms){
+    let rem = Math.ceil(ms/1000);
+    const el = document.getElementById('delayTimerDisplay');
+    el.textContent = rem;
+    const iv = setInterval(()=>{
+      rem--; el.textContent = rem;
+      if(rem<=0){ clearInterval(iv); goToStep('stepDeterrent'); document.getElementById('modalSubmit').style.display=''; }
+    },1000);
+  }
+
+  async function onModalSubmit(){
+    const stepDeterrent = document.getElementById('stepDeterrent');
+    const stepPassword  = document.getElementById('stepPassword');
+
+    if(stepDeterrent.classList.contains('active')){
+      const typed = document.getElementById('deterrentInput').value;
+      const errEl = document.getElementById('deterrentError');
+      if(typed !== deterrentSentence){
+        errEl.textContent = 'Sentence does not match exactly. Please try again.';
+        errEl.style.display = 'block';
+        document.getElementById('deterrentInput').value = '';
+        document.getElementById('charCount').textContent = '0';
+        return;
+      }
+      errEl.style.display = 'none';
+      goToStep('stepPassword');
+      document.getElementById('modalSubmit').textContent = 'Submit';
+      document.getElementById('pwInput').focus();
+    } else if(stepPassword.classList.contains('active')){
+      const pw = document.getElementById('pwInput').value;
+      const errEl = document.getElementById('pwError');
+      if(!pw){ errEl.textContent='Please enter your password.'; errEl.style.display='block'; return; }
+      document.getElementById('modalSubmit').disabled = true;
+      document.getElementById('modalSubmit').textContent = 'Verifying…';
+      const res = await msg({type:'UNBLOCK_VERIFY', password: pw});
+      if(res && res.success){
+        goToStep('stepSuccess');
+        document.getElementById('modalSubmit').style.display = 'none';
+        document.getElementById('modalCancel').style.display = 'none';
+        setTimeout(()=>{ window.location.href = originalUrl || ('https://'+originalDomain); }, 2000);
+      } else {
+        errEl.textContent = res.error || 'Invalid password.';
+        errEl.style.display = 'block';
+        document.getElementById('pwInput').value = '';
+        document.getElementById('modalSubmit').disabled = false;
+        document.getElementById('modalSubmit').textContent = 'Submit';
+      }
+    }
+  }
+
+  function goToStep(id){
+    ['stepDelay','stepDeterrent','stepPassword','stepSuccess'].forEach(s=>{
+      document.getElementById(s).classList.toggle('active', s===id);
+    });
+    document.getElementById('modalSubmit').textContent = 'Continue';
+    document.getElementById('modalSubmit').disabled = false;
+  }
+
+  function closeUnblockModal(){
+    document.getElementById('unblockModal').classList.remove('active');
+    document.getElementById('deterrentInput').value = '';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('deterrentError').style.display = 'none';
+    document.getElementById('pwError').style.display = 'none';
+    document.getElementById('modalSubmit').textContent = 'Continue';
+    document.getElementById('modalSubmit').disabled = false;
+    document.getElementById('modalSubmit').style.display = '';
+    document.getElementById('modalCancel').style.display = '';
+    goToStep('stepDelay');
+  }
+
+})();
+</script>
+</body>
+</html>
